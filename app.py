@@ -28,13 +28,13 @@ app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
 # Initialize the app with the extension
 db.init_app(app)
 
-with app.app_context():
-    # Import models to ensure tables are created
-    import models
-    db.create_all()
+# Import models and routes after app configuration
+import models  # noqa: F401
+from routes import *  # noqa: F401, F403
 
-# Import and register routes
-from routes import *
+with app.app_context():
+    # Create database tables
+    db.create_all()
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000, debug=True)
