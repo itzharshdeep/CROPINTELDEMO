@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Farm Equipment - Farm Knowledge Hub{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="mb-4"><i class="fas fa-tractor me-2"></i>Farm Equipment Marketplace</h2>
+            
+            <!-- Filters -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <form method="GET" action="{{ url_for('equipment_list') }}" class="row g-3">
+                        <div class="col-md-4">
+                            <label for="category" class="form-label">Category</label>
+                            <select class="form-select" id="category" name="category">
+                                <option value="">All Categories</option>
+                                <option value="Tractor" {% if category_filter == 'Tractor' %}selected{% endif %}>Tractors</option>
+                                <option value="Harvester" {% if category_filter == 'Harvester' %}selected{% endif %}>Harvesters</option>
+                                <option value="Planter" {% if category_filter == 'Planter' %}selected{% endif %}>Planters</option>
+                                <option value="Sprayer" {% if category_filter == 'Sprayer' %}selected{% endif %}>Sprayers</option>
+                                <option value="Tillage" {% if category_filter == 'Tillage' %}selected{% endif %}>Tillage</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="condition" class="form-label">Condition</label>
+                            <select class="form-select" id="condition" name="condition">
+                                <option value="">All Conditions</option>
+                                <option value="New" {% if condition_filter == 'New' %}selected{% endif %}>New</option>
+                                <option value="Used" {% if condition_filter == 'Used' %}selected{% endif %}>Used</option>
+                                <option value="Refurbished" {% if condition_filter == 'Refurbished' %}selected{% endif %}>Refurbished</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 d-flex align-items-end">
+                            <button type="submit" class="btn btn-warning me-2">Filter</button>
+                            <a href="{{ url_for('equipment_list') }}" class="btn btn-outline-secondary">Clear</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Equipment Grid -->
+            {% if equipment %}
+                <div class="row">
+                    {% for item in equipment %}
+                    <div class="col-md-6 col-lg-4 mb-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h5 class="card-title">{{ item.name }}</h5>
+                                <p class="card-text">{{ item.description }}</p>
+                                
+                                <div class="mb-3">
+                                    <span class="badge bg-primary">{{ item.category }}</span>
+                                    <span class="badge bg-{{ 'success' if item.condition == 'New' else 'warning' if item.condition == 'Used' else 'info' }}">
+                                        {{ item.condition }}
+                                    </span>
+                                </div>
+                                
+                                <h4 class="text-success">${{ "{:,.0f}"|format(item.price) }}</h4>
+                                
+                                <hr>
+                                
+                                <div class="text-muted">
+                                    <p class="mb-1">
+                                        <i class="fas fa-user me-2"></i>
+                                        <strong>Seller:</strong> {{ item.seller_name }}
+                                    </p>
+                                    <p class="mb-1">
+                                        <i class="fas fa-phone me-2"></i>
+                                        <strong>Contact:</strong> {{ item.seller_contact }}
+                                    </p>
+                                    <p class="mb-1">
+                                        <i class="fas fa-map-marker-alt me-2"></i>
+                                        <strong>Location:</strong> {{ item.location }}
+                                    </p>
+                                    <p class="mb-0">
+                                        <i class="fas fa-calendar me-2"></i>
+                                        <strong>Posted:</strong> {{ item.date_posted.strftime('%b %d, %Y') }}
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="card-footer">
+                                <button class="btn btn-success w-100" onclick="alert('Contact seller at {{ item.seller_contact }}')">
+                                    <i class="fas fa-phone me-2"></i>Contact Seller
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    {% if category_filter or condition_filter %}
+                        No equipment found matching your filters. Try different search criteria.
+                    {% else %}
+                        No equipment listings available. Check back later for new postings.
+                    {% endif %}
+                </div>
+            {% endif %}
+
+            <!-- Back to Marketplace -->
+            <div class="mt-4">
+                <a href="{{ url_for('marketplace') }}" class="btn btn-outline-warning">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Marketplace
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

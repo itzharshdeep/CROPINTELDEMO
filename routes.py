@@ -68,6 +68,78 @@ def pests():
 def calendar():
     return render_template('calendar.html', crops=CROP_DATA)
 
+# Marketplace Routes
+@app.route('/marketplace')
+def marketplace():
+    from models import CropPrice, Equipment, CropListing
+    
+    # Get latest crop prices
+    crop_prices = CropPrice.query.order_by(CropPrice.date_updated.desc()).limit(10).all()
+    
+    # Get available equipment
+    equipment = Equipment.query.filter_by(is_available=True).order_by(Equipment.date_posted.desc()).limit(6).all()
+    
+    # Get crop listings
+    crop_listings = CropListing.query.filter_by(is_available=True).order_by(CropListing.date_posted.desc()).limit(6).all()
+    
+    return render_template('marketplace.html', 
+                         crop_prices=crop_prices,
+                         equipment=equipment, 
+                         crop_listings=crop_listings)
+
+@app.route('/marketplace/prices')
+def crop_prices():
+    from models import CropPrice
+    
+    crop_filter = request.args.get('crop', '')
+    location_filter = request.args.get('location', '')
+    
+    query = CropPrice.query
+    
+    if crop_filter:
+        query = query.filter(CropPrice.crop_name.ilike(f'%{crop_filter}%'))
+    if location_filter:
+        query = query.filter(CropPrice.market_location.ilike(f'%{location_filter}%'))
+    
+    prices = query.order_by(CropPrice.date_updated.desc()).all()
+    return render_template('crop_prices.html', prices=prices, crop_filter=crop_filter, location_filter=location_filter)
+
+@app.route('/marketplace/equipment')
+def equipment_list():
+    from models import Equipment
+    
+    category_filter = request.args.get('category', '')
+    condition_filter = request.args.get('condition', '')
+    
+    query = Equipment.query.filter_by(is_available=True)
+    
+    if category_filter:
+        query = query.filter(Equipment.category.ilike(f'%{category_filter}%'))
+    if condition_filter:
+        query = query.filter(Equipment.condition.ilike(f'%{condition_filter}%'))
+    
+    equipment = query.order_by(Equipment.date_posted.desc()).all()
+    return render_template('equipment.html', equipment=equipment, 
+                         category_filter=category_filter, condition_filter=condition_filter)
+
+@app.route('/marketplace/crops')
+def crop_listings():
+    from models import CropListing
+    
+    crop_filter = request.args.get('crop', '')
+    location_filter = request.args.get('location', '')
+    
+    query = CropListing.query.filter_by(is_available=True)
+    
+    if crop_filter:
+        query = query.filter(CropListing.crop_name.ilike(f'%{crop_filter}%'))
+    if location_filter:
+        query = query.filter(CropListing.location.ilike(f'%{location_filter}%'))
+    
+    listings = query.order_by(CropListing.date_posted.desc()).all()
+    return render_template('crop_listings.html', listings=listings, 
+                         crop_filter=crop_filter, location_filter=location_filter)
+
 @app.errorhandler(404)
 def not_found_error(error):
     return render_template('base.html'), 404

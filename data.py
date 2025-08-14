@@ -127,7 +127,7 @@ PEST_DATA = {
 
 def get_weather_data(location):
     """Get weather data for a location using OpenWeatherMap API"""
-    api_key = os.getenv("WEATHER_API_KEY")
+    api_key = os.getenv("WEATHER_API_KEY", "").strip()
     
     if not api_key:
         logging.warning("No weather API key provided")

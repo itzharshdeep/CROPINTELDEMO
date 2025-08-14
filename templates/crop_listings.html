@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Crop Listings - Farm Knowledge Hub{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="mb-4"><i class="fas fa-leaf me-2"></i>Crops for Sale</h2>
+            
+            <!-- Filters -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <form method="GET" action="{{ url_for('crop_listings') }}" class="row g-3">
+                        <div class="col-md-4">
+                            <label for="crop" class="form-label">Crop Type</label>
+                            <input type="text" class="form-control" id="crop" name="crop" value="{{ crop_filter }}" placeholder="e.g., wheat, corn">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="location" class="form-label">Location</label>
+                            <input type="text" class="form-control" id="location" name="location" value="{{ location_filter }}" placeholder="e.g., California, Texas">
+                        </div>
+                        <div class="col-md-4 d-flex align-items-end">
+                            <button type="submit" class="btn btn-info me-2">Filter</button>
+                            <a href="{{ url_for('crop_listings') }}" class="btn btn-outline-secondary">Clear</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Crop Listings Grid -->
+            {% if listings %}
+                <div class="row">
+                    {% for listing in listings %}
+                    <div class="col-md-6 col-lg-4 mb-4">
+                        <div class="card h-100 border-success">
+                            <div class="card-body">
+                                <h5 class="card-title text-success">{{ listing.crop_name.title() }}</h5>
+                                <p class="card-text">{{ listing.description }}</p>
+                                
+                                <div class="mb-3">
+                                    <span class="badge bg-info">{{ listing.quantity_kg }}kg available</span>
+                                    <span class="badge bg-success">Grade {{ listing.quality_grade }}</span>
+                                </div>
+                                
+                                <h4 class="text-success">${{ "%.2f"|format(listing.price_per_kg) }} per kg</h4>
+                                <p class="text-muted">Total value: ${{ "{:,.0f}"|format(listing.quantity_kg * listing.price_per_kg) }}</p>
+                                
+                                <hr>
+                                
+                                <div class="text-muted">
+                                    <p class="mb-1">
+                                        <i class="fas fa-calendar me-2"></i>
+                                        <strong>Harvested:</strong> {{ listing.harvest_date.strftime('%b %d, %Y') }}
+                                    </p>
+                                    <p class="mb-1">
+                                        <i class="fas fa-user me-2"></i>
+                                        <strong>Seller:</strong> {{ listing.seller_name }}
+                                    </p>
+                                    <p class="mb-1">
+                                        <i class="fas fa-phone me-2"></i>
+                                        <strong>Contact:</strong> {{ listing.seller_contact }}
+                                    </p>
+                                    <p class="mb-1">
+                                        <i class="fas fa-map-marker-alt me-2"></i>
+                                        <strong>Location:</strong> {{ listing.location }}
+                                    </p>
+                                    <p class="mb-0">
+                                        <i class="fas fa-clock me-2"></i>
+                                        <strong>Posted:</strong> {{ listing.date_posted.strftime('%b %d, %Y') }}
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="card-footer">
+                                <button class="btn btn-success w-100" onclick="alert('Contact seller at {{ listing.seller_contact }} for {{ listing.crop_name }}')">
+                                    <i class="fas fa-shopping-cart me-2"></i>Contact to Buy
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    {% if crop_filter or location_filter %}
+                        No crop listings found matching your filters. Try different search terms.
+                    {% else %}
+                        No crop listings available. Check back later for fresh harvest postings.
+                    {% endif %}
+                </div>
+            {% endif %}
+
+            <!-- Back to Marketplace -->
+            <div class="mt-4">
+                <a href="{{ url_for('marketplace') }}" class="btn btn-outline-info">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Marketplace
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

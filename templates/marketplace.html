@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+
+{% block title %}Marketplace - Farm Knowledge Hub{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Hero Section -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center py-5">
+                    <i class="fas fa-store fa-3x mb-3"></i>
+                    <h1 class="display-4 mb-3">Farm Marketplace</h1>
+                    <p class="lead">Connect with farmers, check crop prices, and trade equipment</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-5">
+        <div class="col-md-4 mb-3">
+            <div class="card h-100 border-success">
+                <div class="card-body text-center">
+                    <i class="fas fa-chart-bar fa-2x text-success mb-3"></i>
+                    <h5>Crop Prices</h5>
+                    <p class="text-muted">Check current market rates for your crops</p>
+                    <a href="{{ url_for('crop_prices') }}" class="btn btn-success">View Prices</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card h-100 border-warning">
+                <div class="card-body text-center">
+                    <i class="fas fa-tractor fa-2x text-warning mb-3"></i>
+                    <h5>Farm Equipment</h5>
+                    <p class="text-muted">Buy and sell tractors, tools, and machinery</p>
+                    <a href="{{ url_for('equipment_list') }}" class="btn btn-warning">Browse Equipment</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card h-100 border-info">
+                <div class="card-body text-center">
+                    <i class="fas fa-seedling fa-2x text-info mb-3"></i>
+                    <h5>Sell Crops</h5>
+                    <p class="text-muted">List your harvest for sale to other farmers</p>
+                    <a href="{{ url_for('crop_listings') }}" class="btn btn-info">View Listings</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Latest Crop Prices -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h3 class="mb-4"><i class="fas fa-chart-line me-2"></i>Latest Crop Prices</h3>
+            {% if crop_prices %}
+                <div class="table-responsive">
+                    <table class="table table-dark table-striped">
+                        <thead>
+                            <tr>
+                                <th>Crop</th>
+                                <th>Price/kg</th>
+                                <th>Market</th>
+                                <th>Grade</th>
+                                <th>Updated</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for price in crop_prices %}
+                            <tr>
+                                <td><strong>{{ price.crop_name.title() }}</strong></td>
+                                <td class="text-success">${{ "%.2f"|format(price.price_per_kg) }}</td>
+                                <td>{{ price.market_location }}</td>
+                                <td>
+                                    <span class="badge bg-{{ 'success' if price.quality_grade == 'A' else 'warning' if price.quality_grade == 'B' else 'secondary' }}">
+                                        Grade {{ price.quality_grade }}
+                                    </span>
+                                </td>
+                                <td class="text-muted">{{ price.date_updated.strftime('%b %d') }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="text-center mt-3">
+                    <a href="{{ url_for('crop_prices') }}" class="btn btn-outline-success">View All Prices</a>
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    No crop price data available. Check back later for updates.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Featured Equipment -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h3 class="mb-4"><i class="fas fa-tools me-2"></i>Featured Equipment</h3>
+            {% if equipment %}
+                <div class="row">
+                    {% for item in equipment %}
+                    <div class="col-md-6 col-lg-4 mb-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h5 class="card-title">{{ item.name }}</h5>
+                                <p class="card-text text-muted">{{ item.description[:100] }}...</p>
+                                <div class="mb-2">
+                                    <span class="badge bg-primary">{{ item.category }}</span>
+                                    <span class="badge bg-{{ 'success' if item.condition == 'New' else 'warning' if item.condition == 'Used' else 'info' }}">
+                                        {{ item.condition }}
+                                    </span>
+                                </div>
+                                <p class="text-success h5">${{ "{:,.0f}"|format(item.price) }}</p>
+                                <p class="text-muted small">
+                                    <i class="fas fa-map-marker-alt me-1"></i>{{ item.location }}<br>
+                                    <i class="fas fa-user me-1"></i>{{ item.seller_name }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="text-center mt-3">
+                    <a href="{{ url_for('equipment_list') }}" class="btn btn-outline-warning">Browse All Equipment</a>
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    No equipment listings available. Check back later for new postings.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Recent Crop Listings -->
+    <div class="row">
+        <div class="col-12">
+            <h3 class="mb-4"><i class="fas fa-leaf me-2"></i>Fresh Harvest Available</h3>
+            {% if crop_listings %}
+                <div class="row">
+                    {% for listing in crop_listings %}
+                    <div class="col-md-6 col-lg-4 mb-4">
+                        <div class="card h-100 border-success">
+                            <div class="card-body">
+                                <h5 class="card-title text-success">{{ listing.crop_name.title() }}</h5>
+                                <p class="card-text">{{ listing.description[:100] }}...</p>
+                                <div class="mb-2">
+                                    <span class="badge bg-info">{{ listing.quantity_kg }}kg available</span>
+                                    <span class="badge bg-success">Grade {{ listing.quality_grade }}</span>
+                                </div>
+                                <p class="text-success h5">${{ "%.2f"|format(listing.price_per_kg) }}/kg</p>
+                                <p class="text-muted small">
+                                    <i class="fas fa-calendar me-1"></i>Harvested: {{ listing.harvest_date.strftime('%b %d, %Y') }}<br>
+                                    <i class="fas fa-map-marker-alt me-1"></i>{{ listing.location }}<br>
+                                    <i class="fas fa-user me-1"></i>{{ listing.seller_name }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="text-center mt-3">
+                    <a href="{{ url_for('crop_listings') }}" class="btn btn-outline-info">View All Listings</a>
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    No crop listings available. Check back later for fresh harvest postings.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
