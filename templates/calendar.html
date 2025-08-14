@@ -1,0 +1,258 @@
+{% extends "base.html" %}
+
+{% block title %}Planting Calendar - Farm Knowledge Hub{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-5 fw-bold text-secondary mb-3">
+                <i class="fas fa-calendar me-2"></i>Planting Calendar & Scheduling
+            </h1>
+            <p class="lead text-muted">
+                Plan your farming activities with seasonal guidance for optimal crop production
+            </p>
+        </div>
+    </div>
+
+    <!-- Seasonal Overview -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-calendar-alt me-2"></i>Seasonal Planting Overview
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-4">
+                        <!-- Spring -->
+                        <div class="col-md-3">
+                            <div class="season-card text-center p-3 border rounded bg-light">
+                                <i class="fas fa-seedling fa-3x text-success mb-3"></i>
+                                <h5>Spring</h5>
+                                <p class="small text-muted">March - May</p>
+                                <div class="spring-crops">
+                                    {% for crop_name, crop_info in crops.items() %}
+                                        {% if 'spring' in crop_info.planting_season.lower() %}
+                                        <span class="badge bg-success mb-1">{{ crop_name.title() }}</span>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Summer -->
+                        <div class="col-md-3">
+                            <div class="season-card text-center p-3 border rounded bg-light">
+                                <i class="fas fa-sun fa-3x text-warning mb-3"></i>
+                                <h5>Summer</h5>
+                                <p class="small text-muted">June - August</p>
+                                <div class="summer-crops">
+                                    {% for crop_name, crop_info in crops.items() %}
+                                        {% if 'summer' in crop_info.planting_season.lower() %}
+                                        <span class="badge bg-warning mb-1">{{ crop_name.title() }}</span>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Fall -->
+                        <div class="col-md-3">
+                            <div class="season-card text-center p-3 border rounded bg-light">
+                                <i class="fas fa-leaf fa-3x text-info mb-3"></i>
+                                <h5>Fall</h5>
+                                <p class="small text-muted">September - November</p>
+                                <div class="fall-crops">
+                                    {% for crop_name, crop_info in crops.items() %}
+                                        {% if 'fall' in crop_info.planting_season.lower() %}
+                                        <span class="badge bg-info mb-1">{{ crop_name.title() }}</span>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Winter -->
+                        <div class="col-md-3">
+                            <div class="season-card text-center p-3 border rounded bg-light">
+                                <i class="fas fa-snowflake fa-3x text-primary mb-3"></i>
+                                <h5>Winter</h5>
+                                <p class="small text-muted">December - February</p>
+                                <div class="winter-crops">
+                                    {% for crop_name, crop_info in crops.items() %}
+                                        {% if 'winter' in crop_info.planting_season.lower() %}
+                                        <span class="badge bg-primary mb-1">{{ crop_name.title() }}</span>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detailed Crop Calendar -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-table me-2"></i>Detailed Crop Planting Schedule
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th><i class="fas fa-seedling me-2"></i>Crop</th>
+                                    <th><i class="fas fa-calendar me-2"></i>Planting Season</th>
+                                    <th><i class="fas fa-clock me-2"></i>Days to Harvest</th>
+                                    <th><i class="fas fa-thermometer-half me-2"></i>Temperature</th>
+                                    <th><i class="fas fa-tint me-2"></i>Water Needs</th>
+                                    <th><i class="fas fa-mountain me-2"></i>Soil Type</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for crop_name, crop_info in crops.items() %}
+                                <tr>
+                                    <td class="fw-bold">
+                                        <i class="fas fa-leaf text-success me-2"></i>
+                                        {{ crop_name.title() }}
+                                    </td>
+                                    <td>
+                                        {% if 'spring' in crop_info.planting_season.lower() %}
+                                        <span class="badge bg-success">{{ crop_info.planting_season }}</span>
+                                        {% elif 'summer' in crop_info.planting_season.lower() %}
+                                        <span class="badge bg-warning">{{ crop_info.planting_season }}</span>
+                                        {% elif 'fall' in crop_info.planting_season.lower() %}
+                                        <span class="badge bg-info">{{ crop_info.planting_season }}</span>
+                                        {% elif 'winter' in crop_info.planting_season.lower() %}
+                                        <span class="badge bg-primary">{{ crop_info.planting_season }}</span>
+                                        {% else %}
+                                        <span class="badge bg-secondary">{{ crop_info.planting_season }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ crop_info.harvest_time }}</td>
+                                    <td>
+                                        <small class="text-muted">{{ crop_info.temperature }}</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{{ 'primary' if crop_info.water_needs == 'High' else 'secondary' if crop_info.water_needs == 'Moderate' else 'success' }}">
+                                            {{ crop_info.water_needs }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">{{ crop_info.soil_type }}</small>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Monthly Planning Guide -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-info text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-calendar-check me-2"></i>Monthly Farming Activities
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-4">
+                        <div class="col-md-6 col-lg-4">
+                            <h6><i class="fas fa-seedling text-success me-2"></i>Spring Activities</h6>
+                            <ul class="list-unstyled">
+                                <li class="mb-2">
+                                    <i class="fas fa-check text-success me-2"></i>
+                                    <strong>March:</strong> Prepare soil, start seeds indoors
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-check text-success me-2"></i>
+                                    <strong>April:</strong> Plant cool-season crops, fertilize fields
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-check text-success me-2"></i>
+                                    <strong>May:</strong> Transplant seedlings, plant warm-season crops
+                                </li>
+                            </ul>
+                        </div>
+                        
+                        <div class="col-md-6 col-lg-4">
+                            <h6><i class="fas fa-sun text-warning me-2"></i>Summer Activities</h6>
+                            <ul class="list-unstyled">
+                                <li class="mb-2">
+                                    <i class="fas fa-check text-warning me-2"></i>
+                                    <strong>June:</strong> Regular watering, pest monitoring
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-check text-warning me-2"></i>
+                                    <strong>July:</strong> Harvest early crops, continue planting
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-check text-warning me-2"></i>
+                                    <strong>August:</strong> Disease prevention, harvest storage crops
+                                </li>
+                            </ul>
+                        </div>
+                        
+                        <div class="col-md-6 col-lg-4">
+                            <h6><i class="fas fa-leaf text-info me-2"></i>Fall Activities</h6>
+                            <ul class="list-unstyled">
+                                <li class="mb-2">
+                                    <i class="fas fa-check text-info me-2"></i>
+                                    <strong>September:</strong> Harvest main crops, plant cover crops
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-check text-info me-2"></i>
+                                    <strong>October:</strong> Equipment maintenance, soil testing
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-check text-info me-2"></i>
+                                    <strong>November:</strong> Final harvest, field cleanup
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Planning Tips -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="alert alert-success">
+                <h6><i class="fas fa-lightbulb me-2"></i>Successful Planning Tips</h6>
+                <div class="row">
+                    <div class="col-md-6">
+                        <ul class="mb-0">
+                            <li>Know your local frost dates and climate zone</li>
+                            <li>Plan crop rotations to maintain soil health</li>
+                            <li>Consider succession planting for continuous harvests</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <ul class="mb-0">
+                            <li>Keep detailed records of planting and harvest dates</li>
+                            <li>Account for local weather patterns and microclimates</li>
+                            <li>Plan storage and processing needs in advance</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+
+{% block title %}Crop Diseases - Farm Knowledge Hub{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-5 fw-bold text-danger mb-3">
+                <i class="fas fa-bug me-2"></i>Crop Disease Identification Guide
+            </h1>
+            <p class="lead text-muted">
+                Identify and treat common crop diseases to protect your harvest
+            </p>
+        </div>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="row mb-4">
+        <div class="col-lg-6">
+            <form method="GET" action="{{ url_for('diseases') }}">
+                <div class="input-group">
+                    <select class="form-select" name="crop">
+                        <option value="">Filter by crop...</option>
+                        {% for crop in crops %}
+                        <option value="{{ crop }}" {% if selected_crop == crop %}selected{% endif %}>
+                            {{ crop.title() }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                    <button class="btn btn-danger" type="submit">
+                        <i class="fas fa-filter"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+        <div class="col-lg-6 text-lg-end mt-2 mt-lg-0">
+            <small class="text-muted">
+                <i class="fas fa-info-circle me-1"></i>
+                Found {{ diseases|length }} disease(s)
+            </small>
+        </div>
+    </div>
+
+    <!-- Diseases Grid -->
+    {% if diseases %}
+    <div class="row g-4">
+        {% for disease_id, disease_info in diseases.items() %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 shadow-sm border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-exclamation-triangle me-2"></i>{{ disease_info.name }}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">{{ disease_info.description }}</p>
+                    
+                    <div class="mb-3">
+                        <h6><i class="fas fa-search me-2"></i>Symptoms</h6>
+                        <p class="small text-muted">{{ disease_info.symptoms }}</p>
+                    </div>
+
+                    <div class="mb-3">
+                        <h6><i class="fas fa-seedling me-2"></i>Affected Crops</h6>
+                        <div>
+                            {% for crop in disease_info.affected_crops %}
+                            <span class="badge bg-secondary me-1">{{ crop.title() }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <button class="btn btn-sm btn-outline-danger w-100" 
+                            data-bs-toggle="modal" 
+                            data-bs-target="#diseaseModal{{ loop.index }}">
+                        <i class="fas fa-medical-kit me-1"></i>View Treatment
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Disease Treatment Modal -->
+        <div class="modal fade" id="diseaseModal{{ loop.index }}" tabindex="-1">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header bg-danger text-white">
+                        <h5 class="modal-title">
+                            <i class="fas fa-bug me-2"></i>{{ disease_info.name }} - Treatment Guide
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-12 mb-4">
+                                <h6><i class="fas fa-info-circle me-2"></i>Description</h6>
+                                <p>{{ disease_info.description }}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6><i class="fas fa-search me-2"></i>Symptoms to Look For</h6>
+                                <div class="alert alert-warning">
+                                    {{ disease_info.symptoms }}
+                                </div>
+                                
+                                <h6><i class="fas fa-seedling me-2"></i>Affected Crops</h6>
+                                <ul class="list-unstyled">
+                                    {% for crop in disease_info.affected_crops %}
+                                    <li><i class="fas fa-leaf text-success me-2"></i>{{ crop.title() }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <h6><i class="fas fa-medical-kit me-2"></i>Treatment Options</h6>
+                                <div class="alert alert-success">
+                                    {{ disease_info.treatment }}
+                                </div>
+                                
+                                <h6><i class="fas fa-shield-alt me-2"></i>Prevention Tips</h6>
+                                <ul class="small">
+                                    <li>Regular crop inspection</li>
+                                    <li>Proper sanitation practices</li>
+                                    <li>Crop rotation</li>
+                                    <li>Resistant varieties when available</li>
+                                    <li>Proper spacing for air circulation</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <i class="fas fa-search fa-4x text-muted mb-3"></i>
+        <h4 class="text-muted">No diseases found</h4>
+        <p class="text-muted">Try adjusting your filter criteria</p>
+        <a href="{{ url_for('diseases') }}" class="btn btn-danger">
+            <i class="fas fa-refresh me-1"></i>Show All Diseases
+        </a>
+    </div>
+    {% endif %}
+
+    <!-- Information Section -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="alert alert-info">
+                <h6><i class="fas fa-info-circle me-2"></i>Disease Management Tips</h6>
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Early Detection</h6>
+                        <ul class="small">
+                            <li>Inspect crops regularly</li>
+                            <li>Look for unusual symptoms</li>
+                            <li>Check weather conditions</li>
+                            <li>Monitor plant health</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Prevention Strategies</h6>
+                        <ul class="small">
+                            <li>Use certified seeds</li>
+                            <li>Practice crop rotation</li>
+                            <li>Maintain field hygiene</li>
+                            <li>Control weeds and pests</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

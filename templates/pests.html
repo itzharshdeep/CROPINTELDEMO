@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+
+{% block title %}Pest Management - Farm Knowledge Hub{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-5 fw-bold text-info mb-3">
+                <i class="fas fa-spider me-2"></i>Pest Management Guide
+            </h1>
+            <p class="lead text-muted">
+                Identify and control common pests to protect your crops
+            </p>
+        </div>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="row mb-4">
+        <div class="col-lg-6">
+            <form method="GET" action="{{ url_for('pests') }}">
+                <div class="input-group">
+                    <select class="form-select" name="crop">
+                        <option value="">Filter by crop...</option>
+                        {% for crop in crops %}
+                        <option value="{{ crop }}" {% if selected_crop == crop %}selected{% endif %}>
+                            {{ crop.title() }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                    <button class="btn btn-info" type="submit">
+                        <i class="fas fa-filter"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+        <div class="col-lg-6 text-lg-end mt-2 mt-lg-0">
+            <small class="text-muted">
+                <i class="fas fa-info-circle me-1"></i>
+                Found {{ pests|length }} pest(s)
+            </small>
+        </div>
+    </div>
+
+    <!-- Pests Grid -->
+    {% if pests %}
+    <div class="row g-4">
+        {% for pest_id, pest_info in pests.items() %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 shadow-sm border-info">
+                <div class="card-header bg-info text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-bug me-2"></i>{{ pest_info.name }}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">{{ pest_info.description }}</p>
+                    
+                    <div class="mb-3">
+                        <h6><i class="fas fa-exclamation-triangle me-2"></i>Damage</h6>
+                        <p class="small text-muted">{{ pest_info.damage }}</p>
+                    </div>
+
+                    <div class="mb-3">
+                        <h6><i class="fas fa-seedling me-2"></i>Affected Crops</h6>
+                        <div>
+                            {% for crop in pest_info.affected_crops %}
+                            <span class="badge bg-secondary me-1">{{ crop.title() }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <button class="btn btn-sm btn-outline-info w-100" 
+                            data-bs-toggle="modal" 
+                            data-bs-target="#pestModal{{ loop.index }}">
+                        <i class="fas fa-shield-alt me-1"></i>View Control Methods
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pest Control Modal -->
+        <div class="modal fade" id="pestModal{{ loop.index }}" tabindex="-1">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header bg-info text-white">
+                        <h5 class="modal-title">
+                            <i class="fas fa-spider me-2"></i>{{ pest_info.name }} - Control Guide
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-12 mb-4">
+                                <h6><i class="fas fa-info-circle me-2"></i>Description</h6>
+                                <p>{{ pest_info.description }}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6><i class="fas fa-exclamation-triangle me-2"></i>Damage Assessment</h6>
+                                <div class="alert alert-warning">
+                                    {{ pest_info.damage }}
+                                </div>
+                                
+                                <h6><i class="fas fa-seedling me-2"></i>Affected Crops</h6>
+                                <ul class="list-unstyled">
+                                    {% for crop in pest_info.affected_crops %}
+                                    <li><i class="fas fa-leaf text-success me-2"></i>{{ crop.title() }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <h6><i class="fas fa-shield-alt me-2"></i>Control Methods</h6>
+                                <div class="alert alert-success">
+                                    {{ pest_info.treatment }}
+                                </div>
+                                
+                                <h6><i class="fas fa-leaf me-2"></i>Integrated Pest Management</h6>
+                                <ul class="small">
+                                    <li>Regular monitoring and scouting</li>
+                                    <li>Biological control agents</li>
+                                    <li>Cultural practices</li>
+                                    <li>Targeted chemical control when needed</li>
+                                    <li>Crop rotation and diversity</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Control Strategies -->
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <h6><i class="fas fa-tools me-2"></i>Control Strategy Timeline</h6>
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="card bg-light">
+                                            <div class="card-body p-3">
+                                                <h6 class="card-title">
+                                                    <i class="fas fa-eye text-primary me-2"></i>Prevention
+                                                </h6>
+                                                <ul class="small mb-0">
+                                                    <li>Regular inspection</li>
+                                                    <li>Healthy soil practices</li>
+                                                    <li>Resistant varieties</li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="card bg-light">
+                                            <div class="card-body p-3">
+                                                <h6 class="card-title">
+                                                    <i class="fas fa-search text-warning me-2"></i>Early Detection
+                                                </h6>
+                                                <ul class="small mb-0">
+                                                    <li>Weekly scouting</li>
+                                                    <li>Trap monitoring</li>
+                                                    <li>Damage assessment</li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="card bg-light">
+                                            <div class="card-body p-3">
+                                                <h6 class="card-title">
+                                                    <i class="fas fa-shield-alt text-success me-2"></i>Treatment
+                                                </h6>
+                                                <ul class="small mb-0">
+                                                    <li>Targeted intervention</li>
+                                                    <li>Follow-up monitoring</li>
+                                                    <li>Resistance management</li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <i class="fas fa-search fa-4x text-muted mb-3"></i>
+        <h4 class="text-muted">No pests found</h4>
+        <p class="text-muted">Try adjusting your filter criteria</p>
+        <a href="{{ url_for('pests') }}" class="btn btn-info">
+            <i class="fas fa-refresh me-1"></i>Show All Pests
+        </a>
+    </div>
+    {% endif %}
+
+    <!-- Information Section -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="alert alert-info">
+                <h6><i class="fas fa-info-circle me-2"></i>Integrated Pest Management (IPM) Principles</h6>
+                <div class="row">
+                    <div class="col-md-3">
+                        <h6>1. Monitor</h6>
+                        <ul class="small">
+                            <li>Regular field scouting</li>
+                            <li>Pest identification</li>
+                            <li>Population assessment</li>
+                            <li>Damage evaluation</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-3">
+                        <h6>2. Prevent</h6>
+                        <ul class="small">
+                            <li>Cultural practices</li>
+                            <li>Resistant varieties</li>
+                            <li>Crop rotation</li>
+                            <li>Field sanitation</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-3">
+                        <h6>3. Control</h6>
+                        <ul class="small">
+                            <li>Biological control</li>
+                            <li>Mechanical control</li>
+                            <li>Targeted chemicals</li>
+                            <li>Threshold-based action</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-3">
+                        <h6>4. Evaluate</h6>
+                        <ul class="small">
+                            <li>Treatment effectiveness</li>
+                            <li>Economic impact</li>
+                            <li>Environmental effects</li>
+                            <li>Strategy refinement</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
