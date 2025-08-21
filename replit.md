@@ -1,8 +1,8 @@
-# Farm Knowledge Hub
+# CropIntel
 
 ## Overview
 
-Farm Knowledge Hub is a comprehensive web application designed to provide farmers and agricultural enthusiasts with essential farming information and tools. The platform offers crop information databases, weather data, yield predictions, disease and pest management guides, and seasonal planting calendars. Built with Flask and SQLAlchemy, it serves as a digital companion for modern farming decisions with an intuitive web interface.
+CropIntel is a comprehensive web application designed to provide farmers and agricultural enthusiasts with intelligent crop insights and essential farming information. The platform offers crop information databases, weather data, yield predictions, disease and pest management guides, and seasonal planting calendars. Built with Flask and SQLAlchemy, it serves as a digital companion for modern farming decisions with an intuitive web interface.
 
 ## User Preferences
 

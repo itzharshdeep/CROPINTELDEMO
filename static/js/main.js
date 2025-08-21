@@ -1,6 +1,6 @@
-// Farm Knowledge Hub - Enhanced JavaScript
+// CropIntel - Enhanced JavaScript
 document.addEventListener('DOMContentLoaded', function() {
-    console.log('Farm Knowledge Hub initialized');
+    console.log('CropIntel initialized');
     
     // Initialize tooltips
     const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
