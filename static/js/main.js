@@ -278,4 +278,181 @@ document.addEventListener('DOMContentLoaded', function() {
             element.style.transform = 'translateY(0)';
         }, index * 100);
     });
+    
+    // Initialize AI Assistant
+    initAIAssistant();
 });
+
+// AI Assistant Functionality
+function initAIAssistant() {
+    const chatToggle = document.getElementById('ai-chat-toggle');
+    const chatPanel = document.getElementById('ai-chat-panel');
+    const closeBtn = document.getElementById('ai-close-btn');
+    const sendBtn = document.getElementById('ai-send-btn');
+    const aiInput = document.getElementById('ai-input');
+    const messagesContainer = document.getElementById('ai-chat-messages');
+    
+    // Toggle chat panel
+    chatToggle.addEventListener('click', function() {
+        const isVisible = chatPanel.style.display !== 'none';
+        
+        if (isVisible) {
+            chatPanel.classList.remove('show');
+            setTimeout(() => {
+                chatPanel.style.display = 'none';
+            }, 300);
+        } else {
+            chatPanel.style.display = 'block';
+            setTimeout(() => {
+                chatPanel.classList.add('show');
+            }, 10);
+        }
+    });
+    
+    // Close chat panel
+    closeBtn.addEventListener('click', function() {
+        chatPanel.classList.remove('show');
+        setTimeout(() => {
+            chatPanel.style.display = 'none';
+        }, 300);
+    });
+    
+    // Send message function
+    function sendMessage() {
+        const message = aiInput.value.trim();
+        if (!message) return;
+        
+        // Add user message to chat
+        addMessageToChat(message, 'user');
+        aiInput.value = '';
+        
+        // Show typing indicator
+        showTypingIndicator();
+        
+        // Send to server
+        fetch('/ai-chat', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ message: message })
+        })
+        .then(response => response.json())
+        .then(data => {
+            hideTypingIndicator();
+            if (data.response) {
+                addMessageToChat(data.response, 'ai');
+            } else if (data.error) {
+                addMessageToChat(data.error, 'ai', true);
+            }
+        })
+        .catch(error => {
+            hideTypingIndicator();
+            addMessageToChat('Sorry, I encountered an error. Please try again.', 'ai', true);
+            console.error('Error:', error);
+        });
+    }
+    
+    // Send message on button click
+    sendBtn.addEventListener('click', sendMessage);
+    
+    // Send message on Enter key
+    aiInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            sendMessage();
+        }
+    });
+    
+    // Quick action buttons
+    document.querySelectorAll('.quick-action-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const query = this.dataset.query;
+            if (query) {
+                aiInput.value = query;
+                sendMessage();
+            }
+        });
+    });
+}
+
+function addMessageToChat(message, sender, isError = false) {
+    const messagesContainer = document.getElementById('ai-chat-messages');
+    const messageDiv = document.createElement('div');
+    messageDiv.className = sender === 'user' ? 'user-message' : 'ai-message';
+    
+    if (sender === 'user') {
+        messageDiv.innerHTML = `
+            <div class="message-content">
+                <p>${escapeHtml(message)}</p>
+            </div>
+            <div class="user-avatar-small">
+                <i class="fas fa-user"></i>
+            </div>
+        `;
+    } else {
+        messageDiv.innerHTML = `
+            <div class="ai-avatar-small">
+                <i class="fas fa-seedling"></i>
+            </div>
+            <div class="message-content ${isError ? 'error-message' : ''}">
+                ${formatAIResponse(message)}
+            </div>
+        `;
+    }
+    
+    messagesContainer.appendChild(messageDiv);
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+}
+
+function formatAIResponse(message) {
+    // Convert markdown-like formatting to HTML
+    let formatted = escapeHtml(message);
+    
+    // Convert **bold** to <strong>
+    formatted = formatted.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+    
+    // Convert line breaks to <br>
+    formatted = formatted.replace(/\n/g, '<br>');
+    
+    // Wrap in paragraph
+    if (!formatted.includes('<br>')) {
+        formatted = `<p>${formatted}</p>`;
+    } else {
+        // Split by double line breaks for paragraphs
+        const paragraphs = formatted.split('<br><br>');
+        formatted = paragraphs.map(p => `<p>${p.replace(/<br>/g, '<br>')}</p>`).join('');
+    }
+    
+    return formatted;
+}
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+function showTypingIndicator() {
+    const messagesContainer = document.getElementById('ai-chat-messages');
+    const typingDiv = document.createElement('div');
+    typingDiv.className = 'ai-message typing-message';
+    typingDiv.innerHTML = `
+        <div class="ai-avatar-small">
+            <i class="fas fa-seedling"></i>
+        </div>
+        <div class="typing-indicator">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    `;
+    messagesContainer.appendChild(typingDiv);
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+}
+
+function hideTypingIndicator() {
+    const typingMessage = document.querySelector('.typing-message');
+    if (typingMessage) {
+        typingMessage.remove();
+    }
+}

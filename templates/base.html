@@ -95,6 +95,72 @@
         {% block content %}{% endblock %}
     </main>
 
+    <!-- AI Assistant Widget -->
+    <div id="ai-assistant-widget" class="ai-assistant-widget">
+        <div class="ai-chat-toggle" id="ai-chat-toggle">
+            <i class="fas fa-robot"></i>
+            <div class="pulse-ring"></div>
+        </div>
+        
+        <div class="ai-chat-panel" id="ai-chat-panel" style="display: none;">
+            <div class="ai-chat-header">
+                <div class="ai-avatar">
+                    <i class="fas fa-seedling"></i>
+                </div>
+                <div class="ai-info">
+                    <h6 class="mb-0">Farm Assistant</h6>
+                    <small class="text-muted">AI-powered farming help</small>
+                </div>
+                <button class="btn btn-sm ai-close-btn" id="ai-close-btn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="ai-chat-messages" id="ai-chat-messages">
+                <div class="ai-message">
+                    <div class="ai-avatar-small">
+                        <i class="fas fa-seedling"></i>
+                    </div>
+                    <div class="message-content">
+                        <p>Hello! I'm your Farm Assistant. I can help you with:</p>
+                        <ul class="help-list">
+                            <li>Crop selection and planting advice</li>
+                            <li>Disease and pest identification</li>
+                            <li>Weather-based recommendations</li>
+                            <li>Yield optimization tips</li>
+                            <li>Market price insights</li>
+                        </ul>
+                        <p>What would you like to know?</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="ai-quick-actions">
+                <button class="quick-action-btn" data-query="What crop should I plant this season?">
+                    <i class="fas fa-seedling"></i>
+                    <span>Crop Advice</span>
+                </button>
+                <button class="quick-action-btn" data-query="How do I identify plant diseases?">
+                    <i class="fas fa-bug"></i>
+                    <span>Disease Help</span>
+                </button>
+                <button class="quick-action-btn" data-query="What are current market prices?">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Market Info</span>
+                </button>
+            </div>
+            
+            <div class="ai-chat-input">
+                <div class="input-group">
+                    <input type="text" class="form-control ai-input" id="ai-input" placeholder="Ask me anything about farming...">
+                    <button class="btn btn-success ai-send-btn" id="ai-send-btn">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Footer -->
     <footer class="bg-dark text-light mt-5 py-4">
         <div class="container">
