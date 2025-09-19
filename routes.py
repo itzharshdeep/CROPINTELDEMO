@@ -1,8 +1,94 @@
-from flask import render_template, request, jsonify, flash, redirect, url_for
+from flask import render_template, request, jsonify, flash, redirect, url_for, session
+from werkzeug.utils import secure_filename
+from PIL import Image
 from datetime import datetime
-from app import app
+from app import app, db
+from models import User, TreePlanting
 from data import CROP_DATA, DISEASE_DATA, PEST_DATA, get_weather_data, predict_crop_yield
 import logging
+import os
+import uuid
+
+
+# File upload helper functions
+def allowed_file(filename):
+    """Check if file extension is allowed"""
+    return '.' in filename and \
+           filename.rsplit('.', 1)[1].lower() in app.config['ALLOWED_EXTENSIONS']
+
+
+def save_tree_photo(file):
+    """Save uploaded tree photo and return filename"""
+    if file and allowed_file(file.filename):
+        # Generate unique filename with .jpg extension (since we convert to JPEG)
+        unique_filename = f"{uuid.uuid4().hex}.jpg"
+        
+        # Ensure upload directory exists
+        upload_path = app.config['UPLOAD_FOLDER']
+        os.makedirs(upload_path, exist_ok=True)
+        
+        file_path = os.path.join(upload_path, unique_filename)
+        
+        # Save and resize image
+        try:
+            image = Image.open(file)
+            
+            # Security: Check image dimensions to prevent decompression bombs
+            if image.width > 8000 or image.height > 8000:
+                logging.warning(f"Image too large: {image.width}x{image.height}")
+                return None
+            
+            # Convert to RGB if necessary (handles transparency)
+            if image.mode in ('RGBA', 'LA', 'P'):
+                # Create white background for transparency
+                rgb_image = Image.new('RGB', image.size, (255, 255, 255))
+                if image.mode == 'P':
+                    image = image.convert('RGBA')
+                rgb_image.paste(image, mask=image.split()[-1] if image.mode == 'RGBA' else None)
+                image = rgb_image
+            
+            # Resize to max 1200x1200 while maintaining aspect ratio
+            image.thumbnail((1200, 1200), Image.Resampling.LANCZOS)
+            image.save(file_path, 'JPEG', quality=85, optimize=True)
+            
+            return unique_filename
+        except Image.DecompressionBombError:
+            logging.error("Decompression bomb detected in uploaded image")
+            return None
+        except Exception as e:
+            logging.error(f"Error processing image: {e}")
+            return None
+    return None
+
+
+def get_or_create_user(username, email):
+    """Get existing user or create new one with proper validation"""
+    # First check if exact username and email combination exists
+    user = User.query.filter_by(username=username, email=email).first()
+    if user:
+        return user
+    
+    # Check if username exists with different email
+    existing_user = User.query.filter_by(username=username).first()
+    if existing_user:
+        raise ValueError(f"Username '{username}' is already taken by another user")
+    
+    # Check if email exists with different username
+    existing_email = User.query.filter_by(email=email).first()
+    if existing_email:
+        raise ValueError(f"Email '{email}' is already registered with username '{existing_email.username}'")
+    
+    # Create new user with proper password hash
+    from werkzeug.security import generate_password_hash
+    random_password = f"demo_user_{uuid.uuid4().hex[:8]}"
+    user = User(
+        username=username, 
+        email=email, 
+        password_hash=generate_password_hash(random_password)
+    )
+    db.session.add(user)
+    db.session.commit()
+    return user
 
 @app.route('/')
 def index():
@@ -334,3 +420,123 @@ What specific area would you like help with first?"""
 📚 General farming guidance
 
 Feel free to ask me anything about farming, or use the quick action buttons below for common questions!"""
+
+
+# Green Heroes - Tree Planting Routes
+@app.route('/green-heroes')
+def green_heroes():
+    """Green Heroes landing page"""
+    # Get top 10 users for preview
+    top_users = db.session.query(User, db.func.sum(TreePlanting.points_awarded).label('total_points')) \
+        .join(TreePlanting) \
+        .group_by(User.id) \
+        .order_by(db.func.sum(TreePlanting.points_awarded).desc()) \
+        .limit(5).all()
+    
+    # Recent tree plantings
+    recent_plantings = TreePlanting.query.order_by(TreePlanting.planted_at.desc()).limit(6).all()
+    
+    return render_template('green_heroes.html', top_users=top_users, recent_plantings=recent_plantings)
+
+
+@app.route('/plant-tree', methods=['GET', 'POST'])
+def plant_tree():
+    """Tree planting page with photo upload"""
+    if request.method == 'POST':
+        # Get form data
+        username = request.form.get('username', '').strip()
+        email = request.form.get('email', '').strip()
+        tree_type = request.form.get('tree_type', '').strip()
+        location = request.form.get('location', '').strip()
+        description = request.form.get('description', '').strip()
+        
+        # Validate required fields
+        if not all([username, email, tree_type, location]):
+            flash('Please fill in all required fields', 'error')
+            return render_template('plant_tree.html')
+        
+        # Check if photo was uploaded
+        if 'tree_photo' not in request.files:
+            flash('Please upload a photo of your planted tree', 'error')
+            return render_template('plant_tree.html')
+        
+        file = request.files['tree_photo']
+        if file.filename == '':
+            flash('Please select a photo to upload', 'error')
+            return render_template('plant_tree.html')
+        
+        # Save photo
+        filename = save_tree_photo(file)
+        if not filename:
+            flash('Invalid photo or photo too large. Please upload JPG, PNG, GIF, or WebP images under 8000x8000 pixels.', 'error')
+            return render_template('plant_tree.html')
+        
+        try:
+            # Get or create user
+            user = get_or_create_user(username, email)
+            
+            # Create tree planting record
+            tree_planting = TreePlanting(
+                user_id=user.id,
+                tree_type=tree_type,
+                location=location,
+                photo_filename=filename,
+                description=description,
+                points_awarded=100
+            )
+            
+            db.session.add(tree_planting)
+            db.session.commit()
+            
+            flash(f'🌳 Congratulations! You\'ve earned 100 points for planting a {tree_type}!', 'success')
+            return redirect(url_for('green_heroes'))
+            
+        except ValueError as e:
+            # Handle user validation errors
+            db.session.rollback()
+            flash(str(e), 'error')
+        except Exception as e:
+            logging.error(f"Error saving tree planting: {e}")
+            db.session.rollback()
+            flash('Error saving your tree planting. Please try again.', 'error')
+    
+    return render_template('plant_tree.html')
+
+
+@app.route('/leaderboard')
+def leaderboard():
+    """Global leaderboard of green heroes"""
+    # Get all users with their tree planting stats
+    users_stats = db.session.query(
+        User,
+        db.func.count(TreePlanting.id).label('trees_count'),
+        db.func.sum(TreePlanting.points_awarded).label('total_points')
+    ).outerjoin(TreePlanting) \
+     .group_by(User.id) \
+     .having(db.func.count(TreePlanting.id) > 0) \
+     .order_by(db.func.sum(TreePlanting.points_awarded).desc()) \
+     .all()
+    
+    # Recent achievements
+    recent_plantings = TreePlanting.query.order_by(TreePlanting.planted_at.desc()).limit(10).all()
+    
+    return render_template('leaderboard.html', users_stats=users_stats, recent_plantings=recent_plantings)
+
+
+@app.route('/tree-gallery')
+def tree_gallery():
+    """Gallery of all planted trees"""
+    page = request.args.get('page', 1, type=int)
+    per_page = 12
+    
+    plantings = TreePlanting.query.order_by(TreePlanting.planted_at.desc()) \
+        .paginate(page=page, per_page=per_page, error_out=False)
+    
+    return render_template('tree_gallery.html', plantings=plantings)
+
+
+@app.route('/uploads/trees/<filename>')
+def uploaded_tree_photo(filename):
+    """Serve uploaded tree photos"""
+    from flask import send_from_directory
+    return send_from_directory(app.config['UPLOAD_FOLDER'], filename)

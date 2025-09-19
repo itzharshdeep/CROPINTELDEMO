@@ -22,6 +22,11 @@ app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
     "pool_recycle": 300,
     "pool_pre_ping": True,
 }
+
+# File upload configuration
+app.config['UPLOAD_FOLDER'] = os.path.join('static', 'uploads', 'trees')
+app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  # 16MB max file size
+app.config['ALLOWED_EXTENSIONS'] = {'png', 'jpg', 'jpeg', 'gif', 'webp'}
 # initialize the app with the extension, flask-sqlalchemy >= 3.0.x
 db.init_app(app)
 

@@ -17,4 +17,5 @@ dependencies = [
     "flask-login>=0.6.3",
     "oauthlib>=3.3.1",
     "anthropic>=0.64.0",
+    "pillow>=11.3.0",
 ]
