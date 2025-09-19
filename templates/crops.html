@@ -1,139 +1,273 @@
 {% extends "base.html" %}
 
-{% block title %}CropIntel - Crop Information{% endblock %}
+{% block title %}CropIntel - Plant Search{% endblock %}
 
 {% block content %}
 <div class="container my-5">
     <!-- Header -->
     <div class="row mb-4">
-        <div class="col-12">
-            <h1 class="display-5 fw-bold text-success mb-3">
-                <i class="fas fa-leaf me-2"></i>Crop Information Database
+        <div class="col-12 text-center">
+            <h1 class="display-4 fw-bold text-success mb-3">
+                <i class="fas fa-search me-2"></i>Plant Search Database
             </h1>
-            <p class="lead text-muted">
-                Comprehensive growing guides and information for various crops
+            <p class="lead text-muted mb-4">
+                Search and discover comprehensive information about crops, fruit trees, and medicinal herbs with their benefits and medical uses
             </p>
         </div>
     </div>
 
-    <!-- Search Section -->
-    <div class="row mb-4">
-        <div class="col-lg-6">
-            <form method="GET" action="{{ url_for('crops') }}">
-                <div class="input-group">
-                    <input type="text" class="form-control" name="search" 
-                           placeholder="Search crops..." value="{{ search_term or '' }}">
-                    <button class="btn btn-success" type="submit">
-                        <i class="fas fa-search"></i>
-                    </button>
+    <!-- Enhanced Search Section -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <form method="GET" action="{{ url_for('crops') }}">
+                        <div class="row g-3">
+                            <!-- Search Input -->
+                            <div class="col-md-6">
+                                <label for="search" class="form-label fw-semibold">
+                                    <i class="fas fa-search me-2"></i>Search Plants
+                                </label>
+                                <input type="text" id="search" class="form-control form-control-lg" name="search" 
+                                       placeholder="Search by name, benefits, or medical uses..." value="{{ search_term or '' }}">
+                            </div>
+                            
+                            <!-- Category Filter -->
+                            <div class="col-md-4">
+                                <label for="category" class="form-label fw-semibold">
+                                    <i class="fas fa-filter me-2"></i>Category
+                                </label>
+                                <select class="form-select form-select-lg" name="category" id="category">
+                                    <option value="">All Categories</option>
+                                    <option value="fruit_tree" {{ 'selected' if selected_category == 'fruit_tree' else '' }}>Fruit Trees</option>
+                                    <option value="medicinal_herb" {{ 'selected' if selected_category == 'medicinal_herb' else '' }}>Medicinal Herbs</option>
+                                    <option value="grain_legume" {{ 'selected' if selected_category == 'grain_legume' else '' }}>Grains & Legumes</option>
+                                    <option value="vegetable" {{ 'selected' if selected_category == 'vegetable' else '' }}>Vegetables</option>
+                                </select>
+                            </div>
+                            
+                            <!-- Search Button -->
+                            <div class="col-md-2 d-flex align-items-end">
+                                <button class="btn btn-success btn-lg w-100" type="submit">
+                                    <i class="fas fa-search me-1"></i>Search
+                                </button>
+                            </div>
+                        </div>
+                    </form>
                 </div>
-            </form>
+            </div>
         </div>
-        <div class="col-lg-6 text-lg-end mt-2 mt-lg-0">
-            <small class="text-muted">
-                <i class="fas fa-info-circle me-1"></i>
-                Found {{ crops|length }} crop(s)
-            </small>
+    </div>
+    
+    <!-- Quick Stats -->
+    <div class="row mb-4">
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card text-center border-0 bg-light">
+                <div class="card-body py-3">
+                    <i class="fas fa-leaf fa-2x text-success mb-2"></i>
+                    <h6 class="fw-bold">{{ crops|length }}</h6>
+                    <small class="text-muted">Plants Found</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card text-center border-0 bg-light">
+                <div class="card-body py-3">
+                    <i class="fas fa-apple-alt fa-2x text-warning mb-2"></i>
+                    <h6 class="fw-bold">{{ fruit_trees_count }}</h6>
+                    <small class="text-muted">Fruit Trees</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card text-center border-0 bg-light">
+                <div class="card-body py-3">
+                    <i class="fas fa-seedling fa-2x text-info mb-2"></i>
+                    <h6 class="fw-bold">{{ herbs_count }}</h6>
+                    <small class="text-muted">Medicinal Herbs</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card text-center border-0 bg-light">
+                <div class="card-body py-3">
+                    <i class="fas fa-wheat fa-2x text-primary mb-2"></i>
+                    <h6 class="fw-bold">{{ grains_count }}</h6>
+                    <small class="text-muted">Grains & Others</small>
+                </div>
+            </div>
         </div>
     </div>
 
-    <!-- Crops Grid -->
+    <!-- Plants Grid -->
     {% if crops %}
     <div class="row g-4">
         {% for crop_name, crop_info in crops.items() %}
-        <div class="col-md-6 col-lg-4">
-            <div class="card h-100 shadow-sm">
-                <div class="card-header bg-success text-white">
-                    <h5 class="card-title mb-0">
-                        <i class="fas fa-seedling me-2"></i>{{ crop_name.title() }}
-                    </h5>
+        <div class="col-lg-6 col-xl-4">
+            <div class="card h-100 shadow-sm border-0">
+                <!-- Card Header with Category Badge -->
+                <div class="card-header {{ 'bg-warning' if crop_info.get('category') == 'fruit_tree' else 'bg-info' if crop_info.get('category') == 'medicinal_herb' else 'bg-success' }} text-white position-relative">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-{{ 'apple-alt' if crop_info.get('category') == 'fruit_tree' else 'leaf' if crop_info.get('category') == 'medicinal_herb' else 'seedling' }} me-2"></i>
+                            {{ crop_name.title() }}
+                        </h5>
+                        {% if crop_info.get('category') %}
+                        <span class="badge bg-light text-dark small">
+                            {{ crop_info.category.replace('_', ' ').title() }}
+                        </span>
+                        {% endif %}
+                    </div>
                 </div>
+                
                 <div class="card-body">
-                    <p class="card-text">{{ crop_info.description }}</p>
+                    <!-- Description -->
+                    <p class="card-text mb-3">{{ crop_info.description }}</p>
                     
+                    <!-- Benefits Section -->
+                    {% if crop_info.get('benefits') %}
+                    <div class="mb-3">
+                        <h6 class="text-success fw-bold mb-2">
+                            <i class="fas fa-heart me-1"></i>Health Benefits
+                        </h6>
+                        <p class="small text-muted mb-0">{{ crop_info.benefits }}</p>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Nutritional Info -->
+                    {% if crop_info.get('nutritional_info') %}
+                    <div class="mb-3">
+                        <h6 class="text-primary fw-bold mb-2">
+                            <i class="fas fa-apple-alt me-1"></i>Nutritional Value
+                        </h6>
+                        <p class="small text-muted mb-0">{{ crop_info.nutritional_info }}</p>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Medical Uses Snippet -->
+                    {% if crop_info.get('medical_uses') %}
+                    <div class="mb-3">
+                        <h6 class="text-danger fw-bold mb-2">
+                            <i class="fas fa-user-md me-1"></i>Medical Uses
+                        </h6>
+                        <p class="small text-muted mb-0">{{ crop_info.medical_uses[:100] }}{% if crop_info.medical_uses|length > 100 %}...{% endif %}</p>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Quick Growing Info -->
                     <div class="row g-2 mb-3">
                         <div class="col-6">
-                            <small class="text-muted d-block">
-                                <i class="fas fa-calendar me-1"></i>Planting Season
-                            </small>
-                            <strong>{{ crop_info.planting_season }}</strong>
+                            <div class="text-center p-2 bg-light rounded">
+                                <small class="text-muted d-block">
+                                    <i class="fas fa-calendar me-1"></i>Planting
+                                </small>
+                                <strong class="small">{{ crop_info.planting_season }}</strong>
+                            </div>
                         </div>
                         <div class="col-6">
-                            <small class="text-muted d-block">
-                                <i class="fas fa-clock me-1"></i>Harvest Time
-                            </small>
-                            <strong>{{ crop_info.harvest_time }}</strong>
+                            <div class="text-center p-2 bg-light rounded">
+                                <small class="text-muted d-block">
+                                    <i class="fas fa-clock me-1"></i>Harvest
+                                </small>
+                                <strong class="small">{{ crop_info.harvest_time }}</strong>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="mb-3">
-                        <small class="text-muted d-block">
-                            <i class="fas fa-thermometer-half me-1"></i>Temperature
-                        </small>
-                        <span class="badge bg-info">{{ crop_info.temperature }}</span>
-                    </div>
-
-                    <div class="mb-3">
-                        <small class="text-muted d-block">
-                            <i class="fas fa-tint me-1"></i>Water Needs
-                        </small>
-                        <span class="badge bg-{{ 'primary' if crop_info.water_needs == 'High' else 'secondary' if crop_info.water_needs == 'Moderate' else 'success' }}">
-                            {{ crop_info.water_needs }}
+                    <!-- Condition Badges -->
+                    <div class="d-flex flex-wrap gap-1 mb-3">
+                        <span class="badge bg-info small">
+                            <i class="fas fa-thermometer-half me-1"></i>{{ crop_info.temperature }}
+                        </span>
+                        <span class="badge bg-{{ 'primary' if crop_info.water_needs == 'High' else 'secondary' if crop_info.water_needs == 'Moderate' else 'success' }} small">
+                            <i class="fas fa-tint me-1"></i>{{ crop_info.water_needs }} Water
                         </span>
                     </div>
                 </div>
-                <div class="card-footer">
-                    <button class="btn btn-sm btn-outline-success w-100" 
+                
+                <div class="card-footer bg-transparent border-0">
+                    <button class="btn btn-outline-{{ 'warning' if crop_info.get('category') == 'fruit_tree' else 'info' if crop_info.get('category') == 'medicinal_herb' else 'success' }} w-100" 
                             data-bs-toggle="modal" 
-                            data-bs-target="#cropModal{{ loop.index }}">
-                        <i class="fas fa-info-circle me-1"></i>View Care Instructions
+                            data-bs-target="#plantModal{{ loop.index }}">
+                        <i class="fas fa-info-circle me-1"></i>View Complete Guide
                     </button>
                 </div>
             </div>
         </div>
 
-        <!-- Crop Details Modal -->
-        <div class="modal fade" id="cropModal{{ loop.index }}" tabindex="-1">
-            <div class="modal-dialog modal-lg">
+        <!-- Plant Details Modal -->
+        <div class="modal fade" id="plantModal{{ loop.index }}" tabindex="-1">
+            <div class="modal-dialog modal-xl">
                 <div class="modal-content">
-                    <div class="modal-header bg-success text-white">
+                    <div class="modal-header {{ 'bg-warning' if crop_info.get('category') == 'fruit_tree' else 'bg-info' if crop_info.get('category') == 'medicinal_herb' else 'bg-success' }} text-white">
                         <h5 class="modal-title">
-                            <i class="fas fa-seedling me-2"></i>{{ crop_name.title() }} - Growing Guide
+                            <i class="fas fa-{{ 'apple-alt' if crop_info.get('category') == 'fruit_tree' else 'leaf' if crop_info.get('category') == 'medicinal_herb' else 'seedling' }} me-2"></i>
+                            {{ crop_name.title() }} - Complete Guide
                         </h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                     </div>
                     <div class="modal-body">
                         <div class="row">
+                            <!-- Left Column -->
                             <div class="col-md-6">
-                                <h6><i class="fas fa-info-circle me-2"></i>Description</h6>
-                                <p>{{ crop_info.description }}</p>
+                                <h6><i class="fas fa-info-circle text-primary me-2"></i>Description</h6>
+                                <p class="mb-4">{{ crop_info.description }}</p>
                                 
-                                <h6><i class="fas fa-tools me-2"></i>Care Instructions</h6>
-                                <p>{{ crop_info.care_instructions }}</p>
+                                {% if crop_info.get('benefits') %}
+                                <h6><i class="fas fa-heart text-success me-2"></i>Health Benefits</h6>
+                                <div class="alert alert-success">
+                                    <p class="mb-0">{{ crop_info.benefits }}</p>
+                                </div>
+                                {% endif %}
+                                
+                                {% if crop_info.get('nutritional_info') %}
+                                <h6><i class="fas fa-apple-alt text-primary me-2"></i>Nutritional Information</h6>
+                                <div class="alert alert-info">
+                                    <p class="mb-0">{{ crop_info.nutritional_info }}</p>
+                                </div>
+                                {% endif %}
+                                
+                                {% if crop_info.get('medical_uses') %}
+                                <h6><i class="fas fa-user-md text-danger me-2"></i>Medical Uses</h6>
+                                <div class="alert alert-warning">
+                                    <p class="mb-0">{{ crop_info.medical_uses }}</p>
+                                </div>
+                                {% endif %}
                             </div>
+                            
+                            <!-- Right Column -->
                             <div class="col-md-6">
-                                <h6><i class="fas fa-chart-bar me-2"></i>Growing Conditions</h6>
+                                <h6><i class="fas fa-tools text-warning me-2"></i>Care Instructions</h6>
+                                <p class="mb-4">{{ crop_info.care_instructions }}</p>
+                                
+                                <h6><i class="fas fa-chart-bar text-info me-2"></i>Growing Conditions</h6>
                                 <ul class="list-unstyled">
-                                    <li class="mb-2">
+                                    <li class="mb-3 p-2 bg-light rounded">
                                         <i class="fas fa-calendar text-primary me-2"></i>
                                         <strong>Planting Season:</strong> {{ crop_info.planting_season }}
                                     </li>
-                                    <li class="mb-2">
+                                    <li class="mb-3 p-2 bg-light rounded">
                                         <i class="fas fa-clock text-warning me-2"></i>
                                         <strong>Harvest Time:</strong> {{ crop_info.harvest_time }}
                                     </li>
-                                    <li class="mb-2">
+                                    <li class="mb-3 p-2 bg-light rounded">
                                         <i class="fas fa-thermometer-half text-danger me-2"></i>
                                         <strong>Temperature:</strong> {{ crop_info.temperature }}
                                     </li>
-                                    <li class="mb-2">
+                                    <li class="mb-3 p-2 bg-light rounded">
                                         <i class="fas fa-tint text-info me-2"></i>
                                         <strong>Water Needs:</strong> {{ crop_info.water_needs }}
                                     </li>
-                                    <li class="mb-2">
+                                    <li class="mb-3 p-2 bg-light rounded">
                                         <i class="fas fa-mountain text-success me-2"></i>
                                         <strong>Soil Type:</strong> {{ crop_info.soil_type }}
                                     </li>
+                                    {% if crop_info.get('category') %}
+                                    <li class="mb-3 p-2 bg-light rounded">
+                                        <i class="fas fa-tag text-secondary me-2"></i>
+                                        <strong>Category:</strong> {{ crop_info.category.replace('_', ' ').title() }}
+                                    </li>
+                                    {% endif %}
                                 </ul>
                             </div>
                         </div>

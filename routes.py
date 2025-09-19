@@ -96,14 +96,38 @@ def index():
 
 @app.route('/crops')
 def crops():
-    crop_name = request.args.get('search', '').lower()
+    search_term = request.args.get('search', '').lower()
+    selected_category = request.args.get('category', '')
+    
     filtered_crops = CROP_DATA
     
-    if crop_name:
-        filtered_crops = {k: v for k, v in CROP_DATA.items() 
-                         if crop_name in k.lower() or crop_name in v.get('description', '').lower()}
+    # Filter by search term
+    if search_term:
+        filtered_crops = {k: v for k, v in filtered_crops.items() 
+                         if search_term in k.lower() or 
+                            search_term in v.get('description', '').lower() or
+                            search_term in v.get('benefits', '').lower() or
+                            search_term in v.get('medical_uses', '').lower() or
+                            search_term in v.get('nutritional_info', '').lower()}
     
-    return render_template('crops.html', crops=filtered_crops, search_term=crop_name)
+    # Filter by category
+    if selected_category:
+        filtered_crops = {k: v for k, v in filtered_crops.items() 
+                         if v.get('category') == selected_category}
+    
+    # Calculate statistics
+    all_crops = CROP_DATA
+    fruit_trees_count = sum(1 for v in all_crops.values() if v.get('category') == 'fruit_tree')
+    herbs_count = sum(1 for v in all_crops.values() if v.get('category') == 'medicinal_herb')
+    grains_count = sum(1 for v in all_crops.values() if v.get('category') in ['grain_legume', 'vegetable'])
+    
+    return render_template('crops.html', 
+                         crops=filtered_crops, 
+                         search_term=search_term,
+                         selected_category=selected_category,
+                         fruit_trees_count=fruit_trees_count,
+                         herbs_count=herbs_count,
+                         grains_count=grains_count)
 
 @app.route('/prediction', methods=['GET', 'POST'])
 def prediction():

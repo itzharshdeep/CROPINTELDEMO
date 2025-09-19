@@ -12,7 +12,10 @@ CROP_DATA = {
         'care_instructions': 'Plant in well-drained soil. Water regularly but avoid overwatering. Fertilize during growing season.',
         'soil_type': 'Loamy, well-drained',
         'temperature': '15-25°C optimal',
-        'water_needs': 'Moderate'
+        'water_needs': 'Moderate',
+        'category': 'grain_legume',
+        'benefits': 'Energy source, B vitamins, fiber for digestive health',
+        'nutritional_info': 'High in carbohydrates, protein, B vitamins, iron, magnesium'
     },
     'corn': {
         'description': 'Corn is a cereal crop that is grown worldwide for food, livestock feed, and industrial uses.',
@@ -21,7 +24,10 @@ CROP_DATA = {
         'care_instructions': 'Plant after last frost. Needs full sun and regular watering. Side-dress with nitrogen fertilizer.',
         'soil_type': 'Rich, well-drained',
         'temperature': '18-27°C optimal',
-        'water_needs': 'High'
+        'water_needs': 'High',
+        'category': 'grain_legume',
+        'benefits': 'Energy source, eye health, antioxidants',
+        'nutritional_info': 'High in carbohydrates, vitamin C, magnesium, antioxidants (lutein, zeaxanthin)'
     },
     'rice': {
         'description': 'Rice is a cereal grain and staple food for over half of the world\'s population.',
@@ -30,7 +36,10 @@ CROP_DATA = {
         'care_instructions': 'Requires flooded fields or consistent moisture. Plant in warm weather. Harvest when grains are golden.',
         'soil_type': 'Clay or clay loam',
         'temperature': '20-35°C optimal',
-        'water_needs': 'Very high'
+        'water_needs': 'Very high',
+        'category': 'grain_legume',
+        'benefits': 'Quick energy, easy digestion, gluten-free option',
+        'nutritional_info': 'High in carbohydrates, B vitamins, manganese, selenium'
     },
     'tomatoes': {
         'description': 'Tomatoes are versatile fruits used in cooking worldwide.',
@@ -39,7 +48,10 @@ CROP_DATA = {
         'care_instructions': 'Start indoors 6-8 weeks before last frost. Transplant after danger of frost passes. Stake tall varieties.',
         'soil_type': 'Rich, well-drained',
         'temperature': '18-24°C optimal',
-        'water_needs': 'Moderate to high'
+        'water_needs': 'Moderate to high',
+        'category': 'vegetable',
+        'benefits': 'Heart health, skin protection, cancer prevention',
+        'nutritional_info': 'High in lycopene, vitamin C, potassium, folate'
     },
     'potatoes': {
         'description': 'Potatoes are starchy tubers that are a major food crop worldwide.',
@@ -48,7 +60,10 @@ CROP_DATA = {
         'care_instructions': 'Plant in loose, well-drained soil. Hill soil around plants as they grow. Water regularly.',
         'soil_type': 'Loose, well-drained',
         'temperature': '15-20°C optimal',
-        'water_needs': 'Moderate'
+        'water_needs': 'Moderate',
+        'category': 'vegetable',
+        'benefits': 'Energy source, potassium for heart health, vitamin C',
+        'nutritional_info': 'High in potassium, vitamin C, vitamin B6, fiber'
     },
     'soybeans': {
         'description': 'Soybeans are legumes rich in protein and oil, used for food and animal feed.',
