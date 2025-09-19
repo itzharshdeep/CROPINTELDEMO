@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+
+{% block title %}CropIntel - Plant a Tree{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12 text-center">
+            <h1 class="display-5 fw-bold text-success mb-3">
+                <i class="fas fa-seedling me-2"></i>Plant a Tree
+            </h1>
+            <p class="lead text-muted">
+                Help save our planet and earn 100 points for each tree you plant!
+            </p>
+        </div>
+    </div>
+
+    <!-- Points Info -->
+    <div class="row mb-4">
+        <div class="col-lg-8 mx-auto">
+            <div class="alert alert-success d-flex align-items-center">
+                <i class="fas fa-star fa-2x text-warning me-3"></i>
+                <div>
+                    <h5 class="alert-heading mb-1">Earn 100 Points!</h5>
+                    <p class="mb-0">Upload a photo of your newly planted tree and get 100 points instantly. Join the global leaderboard of Green Heroes!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Form -->
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-camera me-2"></i>Submit Your Tree Planting
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST" enctype="multipart/form-data" class="needs-validation">
+                        <!-- Personal Information -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="text-success">
+                                    <i class="fas fa-user me-2"></i>Your Information
+                                </h5>
+                                <hr>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="username" class="form-label">
+                                    <i class="fas fa-user-tag me-1"></i>Username *
+                                </label>
+                                <input type="text" class="form-control" id="username" name="username" 
+                                       placeholder="Enter your username" required maxlength="80">
+                                <div class="invalid-feedback">
+                                    Please provide a valid username.
+                                </div>
+                                <div class="form-text">This will be displayed on the leaderboard</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="email" class="form-label">
+                                    <i class="fas fa-envelope me-1"></i>Email *
+                                </label>
+                                <input type="email" class="form-control" id="email" name="email" 
+                                       placeholder="your.email@example.com" required maxlength="120">
+                                <div class="invalid-feedback">
+                                    Please provide a valid email address.
+                                </div>
+                                <div class="form-text">Used to verify your account</div>
+                            </div>
+                        </div>
+
+                        <!-- Tree Information -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="text-success">
+                                    <i class="fas fa-tree me-2"></i>Tree Details
+                                </h5>
+                                <hr>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="tree_type" class="form-label">
+                                    <i class="fas fa-leaf me-1"></i>Tree Type *
+                                </label>
+                                <select class="form-select" id="tree_type" name="tree_type" required>
+                                    <option value="">Select tree type...</option>
+                                    <option value="Oak">Oak</option>
+                                    <option value="Maple">Maple</option>
+                                    <option value="Pine">Pine</option>
+                                    <option value="Apple">Apple</option>
+                                    <option value="Cherry">Cherry</option>
+                                    <option value="Birch">Birch</option>
+                                    <option value="Willow">Willow</option>
+                                    <option value="Cedar">Cedar</option>
+                                    <option value="Eucalyptus">Eucalyptus</option>
+                                    <option value="Palm">Palm</option>
+                                    <option value="Bamboo">Bamboo</option>
+                                    <option value="Fruit Tree">Fruit Tree</option>
+                                    <option value="Native Species">Native Species</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                                <div class="invalid-feedback">
+                                    Please select a tree type.
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="location" class="form-label">
+                                    <i class="fas fa-map-marker-alt me-1"></i>Location *
+                                </label>
+                                <input type="text" class="form-control" id="location" name="location" 
+                                       placeholder="City, State/Country" required maxlength="200">
+                                <div class="invalid-feedback">
+                                    Please provide the planting location.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Photo Upload -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="text-success">
+                                    <i class="fas fa-camera me-2"></i>Tree Photo
+                                </h5>
+                                <hr>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label for="tree_photo" class="form-label">
+                                    <i class="fas fa-image me-1"></i>Upload Tree Photo *
+                                </label>
+                                <input type="file" class="form-control" id="tree_photo" name="tree_photo" 
+                                       accept="image/*" required>
+                                <div class="invalid-feedback">
+                                    Please upload a photo of your planted tree.
+                                </div>
+                                <div class="form-text">
+                                    <i class="fas fa-info-circle me-1" aria-hidden="true"></i>
+                                    Accepted formats: JPG, PNG, GIF, WebP (converted to JPEG) | Max size: 16MB | Max dimensions: 8000x8000 pixels
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <label for="description" class="form-label">
+                                    <i class="fas fa-comment me-1"></i>Description (Optional)
+                                </label>
+                                <textarea class="form-control" id="description" name="description" rows="3" 
+                                         placeholder="Tell us about your tree planting experience..." maxlength="500"></textarea>
+                                <div class="form-text">Share your motivation or any special details about this tree (max 500 characters)</div>
+                            </div>
+                        </div>
+
+                        <!-- Photo Preview -->
+                        <div id="photo-preview" class="row mb-4" style="display: none;">
+                            <div class="col-12">
+                                <h6 class="text-success">Photo Preview:</h6>
+                                <img id="preview-image" src="" alt="Preview" class="img-fluid rounded" style="max-height: 300px;">
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="row">
+                            <div class="col-12 text-center">
+                                <button type="submit" class="btn btn-success btn-lg">
+                                    <i class="fas fa-upload me-2"></i>Plant Tree & Earn 100 Points
+                                </button>
+                                <div class="mt-3">
+                                    <a href="{{ url_for('green_heroes') }}" class="btn btn-outline-secondary">
+                                        <i class="fas fa-arrow-left me-1"></i>Back to Green Heroes
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tips -->
+    <div class="row mt-5">
+        <div class="col-lg-8 mx-auto">
+            <div class="card border-info">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-lightbulb me-2"></i>Tips for Great Tree Photos
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-check text-success me-2"></i>Take photo in good lighting</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Include the whole tree if possible</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Show the planting location clearly</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-check text-success me-2"></i>Make sure the image is clear and focused</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Include yourself in the photo if you'd like</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Show any planting tools or setup</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Photo preview functionality
+document.getElementById('tree_photo').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    const previewDiv = document.getElementById('photo-preview');
+    const previewImg = document.getElementById('preview-image');
+    
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            previewImg.src = e.target.result;
+            previewDiv.style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+    } else {
+        previewDiv.style.display = 'none';
+    }
+});
+
+// Form validation
+(function() {
+    'use strict';
+    window.addEventListener('load', function() {
+        var forms = document.getElementsByClassName('needs-validation');
+        var validation = Array.prototype.filter.call(forms, function(form) {
+            form.addEventListener('submit', function(event) {
+                if (form.checkValidity() === false) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            }, false);
+        });
+    }, false);
+})();
+</script>
+{% endblock %}

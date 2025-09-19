@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block title %}CropIntel - Green Heroes Leaderboard{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12 text-center">
+            <h1 class="display-5 fw-bold text-warning mb-3">
+                <i class="fas fa-trophy me-2"></i>Green Heroes Leaderboard
+            </h1>
+            <p class="lead text-muted">
+                Celebrating our environmental champions who are making a difference, one tree at a time!
+            </p>
+            <a href="{{ url_for('plant_tree') }}" class="btn btn-success btn-lg">
+                <i class="fas fa-plus-circle me-2"></i>Plant a Tree & Join the Rankings
+            </a>
+        </div>
+    </div>
+
+    <!-- Leaderboard -->
+    {% if users_stats %}
+    <div class="row mb-5">
+        <div class="col-lg-10 mx-auto">
+            <div class="card shadow">
+                <div class="card-header bg-gradient text-white" style="background: linear-gradient(45deg, #28a745, #20c997);">
+                    <h4 class="mb-0">
+                        <i class="fas fa-ranking-star me-2"></i>Top Green Heroes
+                    </h4>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-success">
+                                <tr>
+                                    <th scope="col" class="text-center">Rank</th>
+                                    <th scope="col">Hero</th>
+                                    <th scope="col" class="text-center">Trees Planted</th>
+                                    <th scope="col" class="text-center">Total Points</th>
+                                    <th scope="col" class="text-center">Joined</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for user, trees_count, total_points in users_stats %}
+                                <tr {% if loop.index <= 3 %}class="table-warning"{% endif %}>
+                                    <td class="text-center fw-bold">
+                                        {% if loop.index == 1 %}
+                                            <i class="fas fa-crown text-warning fa-lg"></i> #1
+                                        {% elif loop.index == 2 %}
+                                            <i class="fas fa-medal text-secondary fa-lg"></i> #2
+                                        {% elif loop.index == 3 %}
+                                            <i class="fas fa-award fa-lg" style="color: #cd7f32;"></i> #3
+                                        {% else %}
+                                            <span class="badge bg-success">#{{ loop.index }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center me-3" 
+                                                 style="width: 40px; height: 40px; font-size: 1.2rem;">
+                                                {{ user.username[0].upper() }}
+                                            </div>
+                                            <div>
+                                                <div class="fw-bold">{{ user.username }}</div>
+                                                <small class="text-muted">{{ user.email[:20] }}{% if user.email|length > 20 %}...{% endif %}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge bg-success fs-6">
+                                            <i class="fas fa-tree me-1"></i>{{ trees_count }}
+                                        </span>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="text-warning fw-bold fs-5">
+                                            <i class="fas fa-star me-1"></i>{{ total_points or 0 }}
+                                        </span>
+                                    </td>
+                                    <td class="text-center">
+                                        <small class="text-muted">{{ user.created_at.strftime('%b %Y') }}</small>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="row mb-5">
+        <div class="col-lg-8 mx-auto text-center">
+            <div class="card border-success">
+                <div class="card-body">
+                    <i class="fas fa-seedling fa-4x text-success mb-3"></i>
+                    <h4 class="card-title">Be the First Green Hero!</h4>
+                    <p class="card-text">No trees have been planted yet. Be the first to start our environmental movement!</p>
+                    <a href="{{ url_for('plant_tree') }}" class="btn btn-success btn-lg">
+                        <i class="fas fa-plus-circle me-2"></i>Plant the First Tree
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Recent Activity -->
+    {% if recent_plantings %}
+    <div class="row mb-5">
+        <div class="col-12">
+            <h2 class="text-center mb-4">
+                <i class="fas fa-clock text-info me-2"></i>Recent Tree Plantings
+            </h2>
+            <div class="row">
+                {% for planting in recent_plantings %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100">
+                        <img src="{{ url_for('uploaded_tree_photo', filename=planting.photo_filename) }}" 
+                             class="card-img-top" 
+                             alt="{{ planting.tree_type }}"
+                             style="height: 200px; object-fit: cover;">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h6 class="card-title mb-0">
+                                    <i class="fas fa-tree text-success me-1"></i>{{ planting.tree_type }}
+                                </h6>
+                                <span class="badge bg-warning">+100 pts</span>
+                            </div>
+                            <p class="card-text">
+                                <small class="text-muted">
+                                    <i class="fas fa-user me-1"></i>{{ planting.user.username }}<br>
+                                    <i class="fas fa-map-marker-alt me-1"></i>{{ planting.location }}<br>
+                                    <i class="fas fa-calendar me-1"></i>{{ planting.planted_at.strftime('%Y-%m-%d %H:%M') }}
+                                </small>
+                            </p>
+                            {% if planting.description %}
+                            <p class="card-text">
+                                <small>{{ planting.description[:80] }}{% if planting.description|length > 80 %}...{% endif %}</small>
+                            </p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Stats -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h2 class="text-center mb-4">
+                <i class="fas fa-chart-bar text-success me-2"></i>Global Impact
+            </h2>
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <div class="card text-center border-success">
+                        <div class="card-body">
+                            <i class="fas fa-tree fa-2x text-success mb-2"></i>
+                            <h3 class="text-success">{{ (users_stats|map(attribute=1)|sum if users_stats else 0) }}</h3>
+                            <p class="text-muted mb-0">Total Trees Planted</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card text-center border-warning">
+                        <div class="card-body">
+                            <i class="fas fa-users fa-2x text-warning mb-2"></i>
+                            <h3 class="text-warning">{{ users_stats|length if users_stats else 0 }}</h3>
+                            <p class="text-muted mb-0">Green Heroes</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card text-center border-info">
+                        <div class="card-body">
+                            <i class="fas fa-star fa-2x text-warning mb-2"></i>
+                            <h3 class="text-info">{{ (users_stats|map(attribute=2)|sum if users_stats else 0) }}</h3>
+                            <p class="text-muted mb-0">Total Points Earned</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card text-center border-primary">
+                        <div class="card-body">
+                            <i class="fas fa-globe-americas fa-2x text-primary mb-2"></i>
+                            <h3 class="text-primary">{{ ((users_stats|map(attribute=2)|sum * 0.02)|round(1) if users_stats else 0) }}</h3>
+                            <p class="text-muted mb-0">Tons CO₂ Absorbed*</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <p class="text-center text-muted mt-3">
+                <small>* Estimated based on average tree CO₂ absorption over 10 years</small>
+            </p>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="row">
+        <div class="col-12 text-center">
+            <div class="btn-group" role="group">
+                <a href="{{ url_for('green_heroes') }}" class="btn btn-outline-success">
+                    <i class="fas fa-home me-1"></i>Green Heroes Home
+                </a>
+                <a href="{{ url_for('plant_tree') }}" class="btn btn-success">
+                    <i class="fas fa-plus-circle me-1"></i>Plant a Tree
+                </a>
+                <a href="{{ url_for('tree_gallery') }}" class="btn btn-outline-primary">
+                    <i class="fas fa-images me-1"></i>Tree Gallery
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

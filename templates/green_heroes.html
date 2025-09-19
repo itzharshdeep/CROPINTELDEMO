@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+
+{% block title %}CropIntel - Green Heroes{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <!-- Hero Section -->
+    <div class="row mb-5">
+        <div class="col-12 text-center">
+            <h1 class="display-4 fw-bold text-success mb-3">
+                <i class="fas fa-leaf me-3"></i>Green Heroes
+            </h1>
+            <p class="lead text-muted mb-4">
+                Join our community of environmental champions! Plant trees, earn points, and help save our planet.
+            </p>
+            <div class="d-flex justify-content-center gap-3 flex-wrap">
+                <a href="{{ url_for('plant_tree') }}" class="btn btn-success btn-lg">
+                    <i class="fas fa-plus-circle me-2"></i>Plant a Tree
+                </a>
+                <a href="{{ url_for('leaderboard') }}" class="btn btn-outline-success btn-lg">
+                    <i class="fas fa-trophy me-2"></i>View Leaderboard
+                </a>
+                <a href="{{ url_for('tree_gallery') }}" class="btn btn-outline-primary btn-lg">
+                    <i class="fas fa-images me-2"></i>Tree Gallery
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- How It Works -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h2 class="text-center mb-4">
+                <i class="fas fa-question-circle text-info me-2"></i>How It Works
+            </h2>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 border-success">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-seedling fa-3x text-success"></i>
+                    </div>
+                    <h5 class="card-title">1. Plant a Tree</h5>
+                    <p class="card-text">Plant a tree in your area and take a photo as proof of your environmental action.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 border-warning">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-camera fa-3x text-warning"></i>
+                    </div>
+                    <h5 class="card-title">2. Upload Photo</h5>
+                    <p class="card-text">Share your photo with details about the tree type and location to inspire others.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 border-info">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-star fa-3x text-warning"></i>
+                    </div>
+                    <h5 class="card-title">3. Earn 100 Points</h5>
+                    <p class="card-text">Get 100 points for each tree planted and climb the global leaderboard!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Green Heroes Preview -->
+    {% if top_users %}
+    <div class="row mb-5">
+        <div class="col-12">
+            <h2 class="text-center mb-4">
+                <i class="fas fa-trophy text-warning me-2"></i>Top Green Heroes
+            </h2>
+            <div class="row">
+                {% for user, total_points in top_users %}
+                <div class="col-md-6 col-lg-4 mb-3">
+                    <div class="card {% if loop.index == 1 %}border-warning{% elif loop.index == 2 %}border-secondary{% elif loop.index == 3 %}border-warning{% else %}border-success{% endif %}">
+                        <div class="card-body text-center">
+                            <div class="mb-2">
+                                {% if loop.index == 1 %}
+                                    <i class="fas fa-crown fa-2x text-warning"></i>
+                                {% elif loop.index == 2 %}
+                                    <i class="fas fa-medal fa-2x text-secondary"></i>
+                                {% elif loop.index == 3 %}
+                                    <i class="fas fa-award fa-2x" style="color: #cd7f32;"></i>
+                                {% else %}
+                                    <i class="fas fa-leaf fa-2x text-success"></i>
+                                {% endif %}
+                            </div>
+                            <h5 class="card-title">{{ user.username }}</h5>
+                            <p class="text-success fw-bold">{{ total_points or 0 }} points</p>
+                            <small class="text-muted">{{ user.trees_planted }} trees planted</small>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="text-center">
+                <a href="{{ url_for('leaderboard') }}" class="btn btn-outline-success">
+                    View Full Leaderboard <i class="fas fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Recent Tree Plantings -->
+    {% if recent_plantings %}
+    <div class="row mb-5">
+        <div class="col-12">
+            <h2 class="text-center mb-4">
+                <i class="fas fa-clock text-success me-2"></i>Recent Tree Plantings
+            </h2>
+            <div class="row">
+                {% for planting in recent_plantings %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card">
+                        <img src="{{ url_for('uploaded_tree_photo', filename=planting.photo_filename) }}" 
+                             class="card-img-top" 
+                             alt="{{ planting.tree_type }}"
+                             style="height: 200px; object-fit: cover;">
+                        <div class="card-body">
+                            <h6 class="card-title">
+                                <i class="fas fa-tree text-success me-1"></i>{{ planting.tree_type }}
+                            </h6>
+                            <p class="card-text">
+                                <small class="text-muted">
+                                    <i class="fas fa-user me-1"></i>{{ planting.user.username }}<br>
+                                    <i class="fas fa-map-marker-alt me-1"></i>{{ planting.location }}<br>
+                                    <i class="fas fa-calendar me-1"></i>{{ planting.planted_at.strftime('%Y-%m-%d') }}
+                                </small>
+                            </p>
+                            {% if planting.description %}
+                            <p class="card-text">{{ planting.description[:100] }}{% if planting.description|length > 100 %}...{% endif %}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="text-center">
+                <a href="{{ url_for('tree_gallery') }}" class="btn btn-outline-primary">
+                    View All Trees <i class="fas fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Impact Stats -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <h3 class="card-title">
+                        <i class="fas fa-globe-americas me-2"></i>Our Global Impact
+                    </h3>
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <h2 class="fw-bold">{{ recent_plantings|length if recent_plantings else 0 }}+</h2>
+                            <p class="mb-0">Trees Planted</p>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <h2 class="fw-bold">{{ top_users|length if top_users else 0 }}+</h2>
+                            <p class="mb-0">Green Heroes</p>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <h2 class="fw-bold">{{ (top_users|map(attribute=1)|sum if top_users else 0) }}+</h2>
+                            <p class="mb-0">Points Earned</p>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <h2 class="fw-bold">∞</h2>
+                            <p class="mb-0">Positive Impact</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Call to Action -->
+    <div class="row">
+        <div class="col-12 text-center">
+            <div class="card border-success">
+                <div class="card-body">
+                    <h4 class="card-title text-success">Ready to Become a Green Hero?</h4>
+                    <p class="card-text">Join our community of environmental champions and make a difference today!</p>
+                    <a href="{{ url_for('plant_tree') }}" class="btn btn-success btn-lg">
+                        <i class="fas fa-seedling me-2"></i>Plant Your First Tree
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
