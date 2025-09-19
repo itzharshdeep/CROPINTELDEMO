@@ -51,136 +51,6 @@
     </div>
 </section>
 
-<!-- Features Section -->
-<section class="py-5">
-    <div class="container">
-        <div class="row text-center mb-5">
-            <div class="col-12">
-                <h2 class="display-5 fw-bold text-success mb-3">
-                    <i class="fas fa-tools me-2"></i>Farming Tools & Resources
-                </h2>
-                <p class="lead text-muted">Everything you need to make informed farming decisions</p>
-            </div>
-        </div>
-        
-        <div class="row g-4">
-            <!-- Crop Information -->
-            <div class="col-md-6 col-lg-4">
-                <div class="card h-100 shadow-sm">
-                    <div class="card-body text-center p-4">
-                        <div class="feature-icon mb-3">
-                            <i class="fas fa-leaf fa-3x text-success"></i>
-                        </div>
-                        <h5 class="card-title">Crop Information</h5>
-                        <p class="card-text">
-                            Comprehensive database of crop varieties, planting guides, 
-                            and care instructions for successful farming.
-                        </p>
-                        <a href="{{ url_for('crops') }}" class="btn btn-outline-success">
-                            Learn More <i class="fas fa-arrow-right ms-1"></i>
-                        </a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Yield Prediction -->
-            <div class="col-md-6 col-lg-4">
-                <div class="card h-100 shadow-sm">
-                    <div class="card-body text-center p-4">
-                        <div class="feature-icon mb-3">
-                            <i class="fas fa-chart-line fa-3x text-primary"></i>
-                        </div>
-                        <h5 class="card-title">Yield Prediction</h5>
-                        <p class="card-text">
-                            Get estimated yield predictions based on crop type, 
-                            location, season, and area for better planning.
-                        </p>
-                        <a href="{{ url_for('prediction') }}" class="btn btn-outline-primary">
-                            Predict Yield <i class="fas fa-arrow-right ms-1"></i>
-                        </a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Weather Information -->
-            <div class="col-md-6 col-lg-4">
-                <div class="card h-100 shadow-sm">
-                    <div class="card-body text-center p-4">
-                        <div class="feature-icon mb-3">
-                            <i class="fas fa-cloud-sun fa-3x text-warning"></i>
-                        </div>
-                        <h5 class="card-title">Weather Updates</h5>
-                        <p class="card-text">
-                            Real-time weather information to help you make 
-                            timely decisions for planting, irrigation, and harvesting.
-                        </p>
-                        <a href="{{ url_for('weather') }}" class="btn btn-outline-warning">
-                            Check Weather <i class="fas fa-arrow-right ms-1"></i>
-                        </a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Disease Management -->
-            <div class="col-md-6 col-lg-4">
-                <div class="card h-100 shadow-sm">
-                    <div class="card-body text-center p-4">
-                        <div class="feature-icon mb-3">
-                            <i class="fas fa-bug fa-3x text-danger"></i>
-                        </div>
-                        <h5 class="card-title">Disease Guide</h5>
-                        <p class="card-text">
-                            Identify and treat common crop diseases with our 
-                            comprehensive guide and treatment recommendations.
-                        </p>
-                        <a href="{{ url_for('diseases') }}" class="btn btn-outline-danger">
-                            View Diseases <i class="fas fa-arrow-right ms-1"></i>
-                        </a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Pest Management -->
-            <div class="col-md-6 col-lg-4">
-                <div class="card h-100 shadow-sm">
-                    <div class="card-body text-center p-4">
-                        <div class="feature-icon mb-3">
-                            <i class="fas fa-spider fa-3x text-info"></i>
-                        </div>
-                        <h5 class="card-title">Pest Control</h5>
-                        <p class="card-text">
-                            Learn about common pests affecting your crops and 
-                            effective management strategies to protect your harvest.
-                        </p>
-                        <a href="{{ url_for('pests') }}" class="btn btn-outline-info">
-                            Manage Pests <i class="fas fa-arrow-right ms-1"></i>
-                        </a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Planting Calendar -->
-            <div class="col-md-6 col-lg-4">
-                <div class="card h-100 shadow-sm">
-                    <div class="card-body text-center p-4">
-                        <div class="feature-icon mb-3">
-                            <i class="fas fa-calendar fa-3x text-secondary"></i>
-                        </div>
-                        <h5 class="card-title">Planting Calendar</h5>
-                        <p class="card-text">
-                            Plan your farming activities with our seasonal planting 
-                            calendar and crop scheduling tools.
-                        </p>
-                        <a href="{{ url_for('calendar') }}" class="btn btn-outline-secondary">
-                            View Calendar <i class="fas fa-arrow-right ms-1"></i>
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
 <!-- Green Heroes Section -->
 <section class="py-5 position-relative overflow-hidden" style="background: linear-gradient(135deg, #27ae60 0%, #2ecc71 50%, #58d68d 100%);">
     <div class="container position-relative">
@@ -312,6 +182,136 @@
     
     <!-- Animated Background Pattern -->
     <div class="position-absolute top-0 start-0 w-100 h-100" style="background-image: url(&quot;data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M20 20c0-11.046-8.954-20-20-20v20h20z'/%3E%3C/g%3E%3C/svg%3E&quot;); animation: float 25s infinite linear; pointer-events: none;"></div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row text-center mb-5">
+            <div class="col-12">
+                <h2 class="display-5 fw-bold text-success mb-3">
+                    <i class="fas fa-tools me-2"></i>Farming Tools & Resources
+                </h2>
+                <p class="lead text-muted">Everything you need to make informed farming decisions</p>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            <!-- Crop Information -->
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-3">
+                            <i class="fas fa-leaf fa-3x text-success"></i>
+                        </div>
+                        <h5 class="card-title">Crop Information</h5>
+                        <p class="card-text">
+                            Comprehensive database of crop varieties, planting guides, 
+                            and care instructions for successful farming.
+                        </p>
+                        <a href="{{ url_for('crops') }}" class="btn btn-outline-success">
+                            Learn More <i class="fas fa-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Yield Prediction -->
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-3">
+                            <i class="fas fa-chart-line fa-3x text-primary"></i>
+                        </div>
+                        <h5 class="card-title">Yield Prediction</h5>
+                        <p class="card-text">
+                            Get estimated yield predictions based on crop type, 
+                            location, season, and area for better planning.
+                        </p>
+                        <a href="{{ url_for('prediction') }}" class="btn btn-outline-primary">
+                            Predict Yield <i class="fas fa-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Weather Information -->
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-3">
+                            <i class="fas fa-cloud-sun fa-3x text-warning"></i>
+                        </div>
+                        <h5 class="card-title">Weather Updates</h5>
+                        <p class="card-text">
+                            Real-time weather information to help you make 
+                            timely decisions for planting, irrigation, and harvesting.
+                        </p>
+                        <a href="{{ url_for('weather') }}" class="btn btn-outline-warning">
+                            Check Weather <i class="fas fa-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Disease Management -->
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-3">
+                            <i class="fas fa-bug fa-3x text-danger"></i>
+                        </div>
+                        <h5 class="card-title">Disease Guide</h5>
+                        <p class="card-text">
+                            Identify and treat common crop diseases with our 
+                            comprehensive guide and treatment recommendations.
+                        </p>
+                        <a href="{{ url_for('diseases') }}" class="btn btn-outline-danger">
+                            View Diseases <i class="fas fa-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pest Management -->
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-3">
+                            <i class="fas fa-spider fa-3x text-info"></i>
+                        </div>
+                        <h5 class="card-title">Pest Control</h5>
+                        <p class="card-text">
+                            Learn about common pests affecting your crops and 
+                            effective management strategies to protect your harvest.
+                        </p>
+                        <a href="{{ url_for('pests') }}" class="btn btn-outline-info">
+                            Manage Pests <i class="fas fa-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Planting Calendar -->
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-3">
+                            <i class="fas fa-calendar fa-3x text-secondary"></i>
+                        </div>
+                        <h5 class="card-title">Planting Calendar</h5>
+                        <p class="card-text">
+                            Plan your farming activities with our seasonal planting 
+                            calendar and crop scheduling tools.
+                        </p>
+                        <a href="{{ url_for('calendar') }}" class="btn btn-outline-secondary">
+                            View Calendar <i class="fas fa-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </section>
 
 <!-- Quick Start Section -->
