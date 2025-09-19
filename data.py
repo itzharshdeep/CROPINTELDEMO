@@ -409,12 +409,34 @@ def predict_crop_yield(crop_type, location, season, area):
     
     # Simple yield prediction logic based on crop type and area
     base_yields = {
+        # Grains and Legumes
         'wheat': 3.2,      # tons per hectare
         'corn': 9.4,
         'rice': 4.6,
         'tomatoes': 25.0,
         'potatoes': 20.0,
-        'soybeans': 2.8
+        'soybeans': 2.8,
+        
+        # Fruit Trees (mature trees)
+        'apple': 15.0,     # tons per hectare (mature orchard)
+        'orange': 20.0,
+        'mango': 12.0,
+        'lemon': 18.0,
+        'avocado': 8.0,
+        'cherry': 6.0,
+        'fig': 10.0,
+        
+        # Medicinal Herbs (fresh weight)
+        'basil': 2.5,      # tons per hectare (fresh leaves)
+        'turmeric': 25.0,  # tons per hectare (fresh rhizomes)
+        'ginger': 20.0,    # tons per hectare (fresh rhizomes)
+        'garlic': 8.0,     # tons per hectare (bulbs)
+        'aloe_vera': 40.0, # tons per hectare (gel weight)
+        'lavender': 1.5,   # tons per hectare (flowers)
+        'mint': 3.0,       # tons per hectare (fresh leaves)
+        'rosemary': 2.0,   # tons per hectare (fresh)
+        'thyme': 1.8,      # tons per hectare (fresh)
+        'oregano': 2.2     # tons per hectare (fresh)
     }
     
     base_yield = base_yields.get(crop_type, 5.0)
